@@ -42,12 +42,13 @@ render=function(){
 };
 const gsel=(sel,all)=>(all?`<option value="">${all}</option>`:'')+gopts(sel);
 
+const strip=(list,cur,act,info)=>`<div class="chips" role="group" aria-label="選擇日期">${list.map(d=>{const [t,p]=info(d);return `<button class="chip ${p===1?'done':''}" data-a="${act}" data-d="${d}" aria-pressed="${d===cur}">${md(d)}${dow(d)==='六'?'':'（'+dow(d)+'）'}<small>${t}</small><span class="track"><i style="width:${Math.round(p*100)}%"></i></span></button>`}).join('')}<button class="chip" data-a="other">其他<small>日期</small><span class="track" style="visibility:hidden"></span></button></div>`;
 function aCall(){
   const s=sess(V.date,V.group),ms=callMembers(),t=tally(),p=draft.paused,x=noteOf(V.date);
   const st=draft.dirty?'<span class="status draft">修改未送出</span>':s?badge(s):'<span class="status no">尚未回報</span>';
   const btn=c=>`<button class="main ${c}" data-a="submit" ${busy||clash?'disabled':''}>${s?'更新點名':'確認並送出'}</button>`;
   return (clash?'<div class="note"><span>這筆點名在你填寫之後被更新過，要用哪一份？</span><div class="btns"><button data-a="useNew">看最新的</button><button data-a="useMine">用我填的</button></div></div>':'')
-  +`<div class="form-grid"><div>
+  +strip(dates(V.group,12),V.date,'date',d=>{const q=sess(d,V.group);return [q?(q.paused?'暫停':q.n[4]+' 人'):'未送出',q?1:0]})+`<div class="form-grid"><div>
   <section class="card"><div class="card-head"><h2>聚會資訊</h2>${st}</div><div class="fields">
   <div><label for="cg">小組</label><select id="cg">${gsel(V.group)}</select></div>
   <div><label for="cd">聚會日期</label><input type="date" id="cd" value="${V.date}" min="2020-01-01" max="${shift(today(),7)}"></div>
@@ -80,7 +81,7 @@ function aHist(){
 function aOver(){
   const d=V.date,{n}=weekSum(d),reg=regular(d),rows=D.groups.map(g=>({g,s:sess(d,g.id)})).filter(r=>reg||r.s),un=rows.filter(r=>!r.s),wk=[];
   for(let i=0;i<8;i++){const x=shift(lastSat(),-7*i),t=weekSum(x);wk.push([md(x),t.n[4],t.ss.length?t.n[4]:'–']);}
-  return `<div class="filters"><div><label for="odf">聚會日期</label><select id="odf">${dates(null,12).map(x=>`<option value="${x}" ${x===d?'selected':''}>${full(x)}</option>`).join('')}</select></div><div class="btns"><button data-a="copyStat">複製統計</button><button data-a="copyLink">複製組長連結</button></div></div>
+  return strip(dates(null,12),d,'odate',x=>{const c=D.groups.filter(g=>sess(x,g.id)).length;return [c+'/'+D.groups.length,c/D.groups.length]})+`<div class="card-head"><h2>${full(d)}</h2><div class="btns"><button data-a="copyStat">複製統計</button><button data-a="copyLink">複製組長連結</button></div></div>
   <div class="stats"><div class="stat">聚會出席<b class="num">${n[4]}</b>人</div><div class="stat">晚崇拜<b class="num">${n[5]}</b>人</div><div class="stat">已回報小組<b class="num">${rows.length-un.length} / ${rows.length}</b>組</div><div class="stat">名單總人數<b class="num">${D.members.filter(m=>m.active).length}</b>人</div></div>
   ${un.length?`<div class="note"><span>還沒點名：${un.map(r=>esc(r.g.name)).join('、')}</span><button data-a="remind">複製 LINE 提醒</button></div>`:''}
   <section class="card"><div class="card-head"><h2>各組狀況</h2></div><div class="scroll"><table><thead><tr><th>小組</th><th>狀態</th>${ROLES.map(r=>`<th class="c">${r}</th>`).join('')}<th class="c">聚會</th><th class="c">晚崇拜</th><th>主題</th><th></th></tr></thead><tbody>${rows.map(({g,s})=>`<tr><td><b>${esc(g.name)}</b></td><td>${badge(s)}</td>${[0,1,2,3,4,5].map(i=>`<td class="c num">${s&&!s.paused?(i===4?'<b>'+s.n[i]+'</b>':s.n[i]):'–'}</td>`).join('')}<td>${esc(s?(s.paused?s.reason:s.topic):'')}</td><td><button data-a="open" data-g="${esc(g.id)}" data-d="${d}" aria-label="${s?'查看':'代點'} ${esc(g.name)}">${s?'查看':'代點'}</button></td></tr>`).join('')}</tbody></table></div></section>
@@ -91,6 +92,7 @@ Object.assign(A,{
   open(b){V.group=b.dataset.g;V.date=b.dataset.d;V.tab='call';V.q='';draft=null;ls.set('group',V.group);render();scrollTo(0,0);},
   mark(b){const k=draft.marks[b.dataset.id]=draft.marks[b.dataset.id]||[0,0],i=+b.dataset.i;k[i]=k[i]?0:1;touch();keepScroll();},
   none(){Object.values(draft.marks).forEach(k=>k[0]=0);touch();keepScroll();},
+  date(b){V.date=b.dataset.d;draft=null;keepScroll();},
   more(){V.hn=(V.hn||24)+24;keepScroll();}
 });
 app.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;filterRows();}});
@@ -98,7 +100,6 @@ app.addEventListener('change',e=>{
   const {id,value:v}=e.target;
   if(id==='cg'){V.group=v;ls.set('group',v);V.q='';draft=null;keepScroll();}
   else if(id==='cd'){if(/^\d{4}-\d\d-\d\d$/.test(v)&&v>='2020-01-01'&&v<=shift(today(),7)){V.date=v;draft=null;keepScroll();}else e.target.value=V.date;}
-  else if(id==='odf'){V.date=v;draft=null;keepScroll();}
   else if(id==='mgf'){V.mg=v;keepScroll();}
   else if(id==='hgf'){V.hg=v;V.hn=24;keepScroll();}
 });

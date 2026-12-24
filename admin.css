@@ -103,6 +103,15 @@ td select{min-width:92px;max-width:190px;padding:6px 26px 6px 10px;min-height:42
 .hist article{border:1px solid var(--border);background:#fff;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .hist article>div{min-width:0}
 .hist b{display:block;margin:4px 0;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px -3px 17px;scrollbar-width:thin}
+.chip{flex:none;min-width:74px;padding:8px 11px 9px;line-height:1.3;text-align:center;font-size:16px}
+.chip small{display:block;font-size:13px;font-weight:550;color:var(--muted)}
+.chip .track{display:block;height:4px;margin-top:6px}
+.chip.done small{color:#2c6248}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.chip[aria-pressed=true] small{color:#dcebe2}
+.chip[aria-pressed=true] .track{background:#ffffff38}
+.chip[aria-pressed=true] .track i{background:#cfe8d6}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 .msub{display:none}
 dialog{border:1px solid var(--border);border-radius:17px;width:min(92vw,460px);max-height:88vh;overflow:auto;color:#263832;padding:25px;box-shadow:0 20px 70px #183d3540}
