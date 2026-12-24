@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3F0E9">
+<title>學青點名</title>
+<style>
+:root{--bg:#F3F0E9;--card:#FCFAF6;--ink:#3A413D;--mute:#6B716C;--line:#DDD8CC;--sage:#54705F;--sage2:#DDE5DB;--clay:#8F5B45;--clay2:#F0E0D6;--sky:#4F6A7A;--sky2:#DCE5E9;--sand:#EBE5D8;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #9DB3A3;outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+.wrap.bar{padding-bottom:124px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:44px}
+h1{font-size:24px;line-height:1.3;margin:0;flex:1;font-weight:650}
+h2{font-size:17px;margin:0;font-weight:650}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px 15px 20px 14px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.btn{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:13px 11px 14px 10px;background:var(--card);white-space:nowrap}
+.btn.main{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+.btn.warn{color:var(--clay);border-color:#DDBFAE}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.plain{border-color:transparent;background:none;padding:8px}
+.banner{background:var(--clay2);color:#6E4332;border-radius:12px;padding:9px 13px;font-size:14px;margin-bottom:14px}
+.note{background:var(--sky2);color:#38505E;border-radius:12px;padding:11px 13px;font-size:15px;margin-bottom:14px}
+.note .row{margin-top:10px;flex-wrap:wrap}
+.pick{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:66px;padding:12px 16px;margin-bottom:10px;background:var(--card);border:1.5px solid var(--line);border-radius:17px 14px 19px 13px}
+.pick b{font-size:18px;font-weight:600;display:block}
+.tag{font-size:13px;border-radius:9px;padding:3px 9px;background:var(--sand);color:#5D584B;white-space:nowrap}
+.tag.ok{background:var(--sage2);color:#3E5847}.tag.no{background:var(--clay2);color:#7A4934}.tag.off{background:var(--sky2);color:#3F5866}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:3px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:52px;min-width:66px;padding:5px 12px;border:1.5px solid var(--line);border-radius:14px 12px 15px 11px;background:var(--card);line-height:1.25;text-align:center}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.chip[aria-pressed=true] small{color:#E6EEE7}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
+input[type=text],input[type=date],select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
+.check input{width:21px;height:21px;accent-color:var(--sage)}
+.mem{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #EAE5DA}
+.mem:first-of-type{border-top:0}
+.mem .who{flex:1;min-width:0}
+.mem .who b{font-weight:550;display:block;overflow-wrap:anywhere}
+.mem .who small{color:var(--mute);font-size:13px}
+.tg{min-width:74px;min-height:46px;border:1.5px solid var(--line);border-radius:13px 11px 14px 10px;background:#fff;color:var(--mute);font-size:15px;padding:4px 6px}
+.tg.c[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+.tg.w[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff;font-weight:600}
+.mem select{width:92px;padding:6px 8px}
+.foot{position:fixed;inset:auto 0 0;background:var(--card);border-top:1.5px solid var(--line);padding:11px 16px calc(11px + env(safe-area-inset-bottom));z-index:5}
+.foot>div{max-width:648px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.foot b{font-size:18px}
+.foot .btn{min-height:50px;min-width:118px}
+.hist{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;width:100%;min-height:48px;background:none;border:0;border-top:1px solid #EAE5DA;text-align:left;padding:8px 0}
+.hist span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;background:var(--sand);border-radius:15px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;min-height:44px;border:0;background:none;border-radius:12px;color:#5D584B}
+.tabs button[aria-current=page]{background:var(--card);color:var(--ink);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.big b{display:block;font-size:30px;line-height:1.2;font-weight:650}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;border-top:1px solid #EAE5DA;margin-top:14px;padding-top:12px;font-size:14px}
+.roles b{font-size:18px;display:block;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:500;color:var(--mute);font-size:13px;text-align:right;padding:4px 0}
+td{border-top:1px solid #EAE5DA;padding:10px 0;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td:nth-child(2),th:nth-child(2){text-align:left;padding-left:8px}
+.trend{display:flex;align-items:flex-end;gap:5px;height:128px;margin-top:10px}
+.trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--mute);height:100%}
+.trend div{min-width:0;white-space:nowrap}
+@media(max-width:560px){.trend{gap:4px}.trend div:nth-child(odd) span:last-child{visibility:hidden;width:0}}
+.trend i{display:block;width:100%;max-width:30px;background:#A9BBAC;border-radius:5px 4px 0 0;min-height:2px}
+.trend .on i{background:var(--sage)}
+.trend .none i{background:var(--line)}
+dialog{border:0;border-radius:20px 17px 22px 16px;padding:20px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(50,55,50,.42)}
+dialog h2{font-size:19px;margin-bottom:10px}
+dialog .acts{display:flex;gap:10px;margin-top:18px}
+dialog .acts .btn{flex:1}
+dialog .stack>*+*{margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3A413D;color:#fff;padding:11px 18px;border-radius:13px;z-index:20;max-width:calc(100vw - 32px);font-size:15px}
+.center{text-align:center;padding:48px 10px}
+</style>
+</head>
+<body>
+<main id="app"><div class="wrap"><p class="center mute">載入中…</p></div></main>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbxRCKj_YHQ1i9g4BJWWAgxCJVmnLCwpjh3fHw0aHKdssStTgyYB-xdNkWtisSCUwi8kuQ/exec';
+const ROLES=['組長','隊工','小羊','Best'];
+const ERR={BAD_LINK:'連結無效或已重設，請跟負責人拿新的連結。',BAD_INPUT:'資料不完整，請檢查後再送出。',CONFLICT:'這筆剛剛被別人更新過。',NAME_EXISTS:'這個名字已經在名單上了。',NO_GROUP:'找不到這個小組，請重新整理。',NO_MEMBER:'名單有變動，請重新整理後再試。',ADMIN_ONLY:'這個動作需要負責人操作。',BUSY:'系統忙碌中，請稍等幾秒再試。',SERVER:'系統暫時出錯，請稍後再試。',NET:'連線不順，請確認網路後再試一次。'};
+const $=(s,r=document)=>r.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem('ya_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('ya_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('ya_'+k)}catch(e){}}};
+const dow=d=>'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()];
+const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const md=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8));
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+const lastSat=()=>{const t=today();return shift(t,-((new Date(t+'T00:00:00Z').getUTCDay()+1)%7))};
+
+let auth={},D=null,V={s:'home',tab:'over',group:null,date:null,edit:false},draft=null,busy=false,loadErr='',clash=false;
+
+function readAuth(){
+  const p=new URLSearchParams(location.hash.slice(1)),a=p.get('admin'),k=p.get('k');
+  if(a)return {admin:a};
+  if(k){ls.set('k',k);return {k};}
+  const saved=ls.get('k');return saved?{k:saved}:{};
+}
+const cacheKey=()=>'boot_'+(auth.admin?'a':'k')+String(auth.admin||auth.k||'').slice(-6);
+async function call(body,ms=30000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);let x;
+  try{const r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({v:2,...auth,...body}),signal:c.signal});x=await r.json();}
+  catch(e){throw Object.assign(Error('NET'),{code:'NET'});}finally{clearTimeout(t);}
+  if(!x.ok)throw Object.assign(Error(x.error),{code:x.error});
+  return x.data;
+}
+const msg=e=>ERR[e.code]||ERR.SERVER;
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200);}
+function keep(){ls.set(cacheKey(),D);}
+
+const groupOf=id=>D.groups.find(g=>g.id===id);
+const sess=(d,g)=>D.sessions.find(s=>s.date===d&&s.group===g);
+const active=g=>D.members.filter(m=>m.group===g&&m.active);
+const noteOf=d=>(D.extras.find(x=>x.date===d)||{}).note;
+const regular=d=>dow(d)==='六'||D.extras.some(x=>x.date===d);
+function dates(g,n){
+  const t=today(),set=new Set();for(let i=0;i<n;i++)set.add(shift(lastSat(),-7*i));
+  const lo=shift(lastSat(),-7*(n-1));
+  D.extras.forEach(x=>{if(x.date>=lo&&x.date<=t)set.add(x.date)});
+  D.sessions.forEach(s=>{if((!g||s.group===g)&&s.date>=lo)set.add(s.date)});
+  if(V.date)set.add(V.date);
+  return [...set].sort().reverse();
+}
+/* ---------- 點名草稿 ---------- */
+const dk=()=>'draft_'+V.date+'|'+V.group;
+function fresh(){
+  const s=sess(V.date,V.group),marks={};
+  active(V.group).forEach(m=>marks[m.id]=[0,0]);
+  if(s)Object.assign(marks,JSON.parse(JSON.stringify(s.d)));
+  return {rev:s?s.at:0,topic:s?s.topic:'',paused:!!(s&&s.paused),reason:s?s.reason:'',marks,dirty:false};
+}
+function openDraft(){
+  clash=false;const saved=ls.get(dk());
+  if(saved&&saved.t>Date.now()-14*864e5){
+    draft=saved;active(V.group).forEach(m=>{if(!draft.marks[m.id])draft.marks[m.id]=[0,0]});
+    const s=sess(V.date,V.group);if((s?s.at:0)!==draft.rev)clash=true;
+  }else draft=fresh();
+}
+function touch(){draft.dirty=true;draft.t=Date.now();ls.set(dk(),draft);}
+function callMembers(){
+  const list=active(V.group),has=new Set(list.map(m=>m.id)),s=sess(V.date,V.group);
+  if(s)Object.keys(s.d).forEach(id=>{if(!has.has(id)){const m=D.members.find(x=>x.id===id);list.push({id,name:m?m.name:'（已刪除）',role:m?m.role:'',gone:true})}});
+  const o=r=>{const i=ROLES.indexOf(r);return i<0?9:i};
+  return list.map((m,i)=>[m,i]).sort((a,b)=>(a[0].gone?1:0)-(b[0].gone?1:0)||o(a[0].role)-o(b[0].role)||a[1]-b[1]).map(x=>x[0]);
+}
+function tally(){const n=[0,0,0,0];let c=0,w=0;if(!draft.paused)callMembers().forEach(m=>{const k=draft.marks[m.id]||[0,0];if(k[0]){c++;const i=ROLES.indexOf(m.role);n[i<0?3:i]++}if(k[1])w++});return {c,w,n};}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  if(!D){app.innerHTML=`<div class="wrap"><div class="center">${loadErr?`<p>${esc(loadErr)}</p><p style="margin-top:16px">${auth.k||auth.admin?'<button class="btn main" data-a="reload">再試一次</button>':''}</p>`:'<p class="mute">載入中…</p>'}</div></div>`;return;}
+  const admin=D.role==='admin';
+  let h='',bar=false;
+  if(V.s==='call'){h=callView();bar=!V.edit;}
+  else if(admin){
+    h=`<header><h1>學青點名</h1><button class="btn sm" data-a="reload" ${busy?'disabled':''}>重新整理</button></header>
+    <nav class="tabs">${[['over','總覽'],['pick','點名'],['mem','成員']].map(([k,t])=>`<button data-a="tab" data-v="${k}" ${V.tab===k?'aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
+    h+=V.tab==='over'?overView():V.tab==='mem'?memView():pickView();
+  }else h=`<header><h1>學青點名</h1></header>`+pickView();
+  const top=(D.test?'<p class="banner">測試版：資料只寫到副本，不會影響正式點名。</p>':'')+(loadErr?`<div class="note">${esc(loadErr)} 目前顯示的是上次的資料。<div class="row"><button class="btn sm" data-a="reload">再試一次</button></div></div>`:'');
+  app.innerHTML=`<div class="wrap${bar?' bar':''}">${top}${h}</div>`+(bar?footView():'');
+}
+function pickView(){
+  const d=lastSat(),last=ls.get('group'),gs=[...D.groups].sort((a,b)=>(b.id===last)-(a.id===last));
+  return `<p class="mute" style="margin-bottom:12px">選擇小組，點 ${md(d)}（${dow(d)}）的名</p>`+gs.map(g=>{const s=sess(d,g.id);
+    return `<button class="pick" data-a="open" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b><span class="mute">${active(g.id).length} 位組員</span></span>${s?(s.paused?'<span class="tag off">本週暫停</span>':`<span class="tag ok">已送出 ${s.n[4]} 人</span>`):'<span class="tag no">還沒點名</span>'}</button>`}).join('');
+}
+function chips(g,n,act){
+  return `<div class="chips">${dates(g,n).map(d=>{let t;
+    if(g){const s=sess(d,g);t=s?(s.paused?'暫停':s.n[4]+' 人'):'未送出';}
+    else{const c=D.groups.filter(x=>sess(d,x.id)).length;t=c+'/'+D.groups.length;}
+    return `<button class="chip" data-a="${act}" data-d="${d}" aria-pressed="${d===V.date}">${md(d)}${dow(d)==='六'?'':'（'+dow(d)+'）'}<small>${t}</small></button>`}).join('')}<button class="chip" data-a="other">其他<small>日期</small></button></div>`;
+}
+function callView(){
+  const g=groupOf(V.group),s=sess(V.date,V.group),ms=callMembers(),x=noteOf(V.date);
+  let h=`<header><button class="btn sm" data-a="back" aria-label="返回">返回</button><h1>${esc(g.name)}</h1></header>`;
+  if(V.edit){
+    return h+`<section class="card"><div class="row sp"><h2>編輯名單</h2><button class="btn sm main" data-a="edit">完成</button></div><p class="mute" style="margin:6px 0 8px">移除後，過去的點名紀錄仍會保留。</p>${active(V.group).map(m=>`<div class="mem"><div class="who"><b>${esc(m.name)}</b></div><select data-c="role" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 的身分" ${busy?'disabled':''}>${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm warn" data-a="remove" data-id="${esc(m.id)}" ${busy?'disabled':''}>移除</button></div>`).join('')}</section><button class="btn" style="width:100%" data-a="add">新增組員</button>`;
+  }
+  h+=chips(V.group,8,'date');
+  if(clash)h+=`<div class="note">這筆點名在你填寫之後被更新過，要用哪一份？<div class="row"><button class="btn sm" data-a="useNew">看最新的</button><button class="btn sm" data-a="useMine">用我填的</button></div></div>`;
+  else if(draft.dirty)h+=`<div class="note">還沒送出，已先幫你存在這支手機。<div class="row"><button class="btn sm" data-a="useNew">放棄修改</button></div></div>`;
+  h+=`<section class="card"><p class="mute" style="margin-bottom:10px">${md(V.date)}（${dow(V.date)}）${x?'　'+esc(x):''}　${s?'已送出，可以修改後再更新':'還沒送出'}</p>
+  <div ${draft.paused?'hidden':''}><label class="f" for="topic">聚會主題</label><input type="text" id="topic" maxlength="80" value="${esc(draft.topic)}" placeholder="例如：查經、生活分享" autocomplete="off"></div>
+  <label class="check"><input type="checkbox" id="paused" ${draft.paused?'checked':''}>這週小組暫停</label>
+  <div ${draft.paused?'':'hidden'}><label class="f" for="reason">暫停原因（可不填）</label><input type="text" id="reason" maxlength="80" value="${esc(draft.reason)}" autocomplete="off"></div></section>`;
+  if(!draft.paused)h+=`<section class="card"><div class="row sp" style="margin-bottom:6px"><h2>出席</h2><button class="btn sm" data-a="all">全部到小組</button></div>${ms.length?ms.map(m=>{const k=draft.marks[m.id]||[0,0];return `<div class="mem"><div class="who"><b>${esc(m.name)}</b><small>${m.gone?'已不在名單':esc(m.role)}</small></div><button class="tg c" data-a="mark" data-id="${esc(m.id)}" data-i="0" aria-pressed="${!!k[0]}" aria-label="${esc(m.name)} 小組">小組</button><button class="tg w" data-a="mark" data-id="${esc(m.id)}" data-i="1" aria-pressed="${!!k[1]}" aria-label="${esc(m.name)} 晚崇拜">晚崇拜</button></div>`}).join(''):'<p class="mute">名單還是空的，先新增組員。</p>'}
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-a="add" style="flex:1">新增組員</button><button class="btn sm" data-a="edit" style="flex:1">編輯名單</button></div></section>`;
+  const hs=D.sessions.filter(q=>q.group===V.group).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  if(hs.length)h+=`<section class="card"><h2 style="margin-bottom:6px">之前的紀錄</h2>${hs.map(q=>`<button class="hist" data-a="date" data-d="${q.date}"><span>${md(q.date)}</span><span>${esc(q.paused?'暫停'+(q.reason?'：'+q.reason:''):q.topic)}</span><span class="mute">${q.paused?'':q.n[4]+' 人'}</span></button>`).join('')}</section>`;
+  return h;
+}
+function footText(){const t=tally();return draft.paused?'<b>本週暫停</b>':`<b>小組 ${t.c}</b>　<span>晚崇拜 ${t.w}</span>`;}
+function footView(){return `<div class="foot"><div><span id="sum">${footText()}</span><button class="btn main" data-a="submit" ${busy||clash?'disabled':''}>${busy?'處理中…':sess(V.date,V.group)?'更新點名':'送出點名'}</button></div></div>`;}
+
+function weekSum(d){const ss=D.sessions.filter(s=>s.date===d),n=[0,0,0,0,0,0];ss.forEach(s=>{if(!s.paused)s.n.forEach((v,i)=>n[i]+=v)});return {ss,n};}
+function overView(){
+  const d=V.date=V.date||lastSat(),{n}=weekSum(d),reg=regular(d),rows=D.groups.map(g=>({g,s:sess(d,g.id)})).filter(r=>reg||r.s),un=rows.filter(r=>!r.s);
+  const wk=[];for(let i=11;i>=0;i--){const x=shift(lastSat(),-7*i),t=weekSum(x);wk.push({d:x,t:t.n[4],has:t.ss.length});}
+  const max=Math.max(1,...wk.map(x=>x.t));
+  return chips(null,8,'odate')+`<section class="card"><div class="big"><div><b>${n[4]}</b><span class="mute">小組出席</span></div><div><b>${n[5]}</b><span class="mute">晚崇拜</span></div><div><b>${rows.length-un.length}/${rows.length}</b><span class="mute">已送出組數</span></div></div><div class="roles">${ROLES.map((r,i)=>`<div><b>${n[i]}</b><span class="mute">${r}</span></div>`).join('')}</div></section>`
+  +(un.length?`<section class="card"><div class="row sp"><div><h2>還沒點名</h2><p style="margin-top:4px">${un.map(r=>esc(r.g.name)).join('、')}</p></div><button class="btn sm" data-a="remind">複製提醒</button></div></section>`:'')
+  +`<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>各組狀況</h2><button class="btn sm" data-a="copyStat">複製統計</button></div><table><thead><tr><th>小組</th><th>狀態</th><th>出席</th><th>晚崇拜</th></tr></thead><tbody>${rows.map(({g,s})=>`<tr><td><button class="btn plain" style="padding:4px 0;white-space:normal;text-align:left;text-decoration:underline;text-decoration-color:#B9C4BA;text-underline-offset:4px" data-a="open" data-g="${esc(g.id)}" data-d="${d}">${esc(g.name)}</button></td><td>${s?(s.paused?'<span class="tag off">暫停</span>':'<span class="tag ok">已送出</span>'):'<span class="tag no">未送出</span>'}</td><td>${s&&!s.paused?s.n[4]:'–'}</td><td>${s&&!s.paused?s.n[5]:'–'}</td></tr>`).join('')}</tbody></table></section>
+  <section class="card"><h2>近 12 週小組出席</h2><div class="trend">${wk.map(x=>`<div class="${x.d===d?'on':''} ${x.has?'':'none'}"><span>${x.has?x.t:''}</span><i style="height:${Math.round(x.t/max*78)}px"></i><span>${md(x.d)}</span></div>`).join('')}</div></section>
+  <section class="card"><div class="row sp"><div><h2>組長連結</h2><p class="mute">所有組長共用，貼到 LINE 群組就能用</p></div><button class="btn sm" data-a="copyLink">複製連結</button></div></section>`;
+}
+function memView(){
+  const all=D.members.filter(m=>m.active),off=D.members.filter(m=>!m.active);
+  return `<div class="row sp" style="margin-bottom:12px"><p>${D.groups.length} 個小組，共 ${all.length} 人</p><button class="btn sm" data-a="add">新增組員</button></div>`+D.groups.map(g=>{const ms=active(g.id);return `<section class="card"><h2>${esc(g.name)} <span class="mute">${ms.length} 人</span></h2>${ms.map(m=>`<div class="mem"><div class="who"><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div><button class="btn sm" data-a="manage" data-id="${esc(m.id)}">編輯</button></div>`).join('')||'<p class="mute">沒有組員</p>'}</section>`}).join('')
+  +(off.length?`<section class="card"><h2>已移除 <span class="mute">${off.length} 人</span></h2>${off.map(m=>`<div class="mem"><div class="who"><b>${esc(m.name)}</b><small>${esc((groupOf(m.group)||{name:'—'}).name)}</small></div><button class="btn sm" data-a="restore" data-id="${esc(m.id)}" ${busy?'disabled':''}>加回</button></div>`).join('')}</section>`:'');
+}
+/* ---------- 對話框 ---------- */
+let onOk=null;
+function ask(title,body,ok,fn,warn){
+  dlg.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><div class="stack">${body}</div><p id="derr" role="alert" style="color:var(--clay);margin-top:12px" hidden></p><div class="acts"><button class="btn" type="button" data-a="close">取消</button><button class="btn ${warn?'warn':'main'}" type="submit" id="dok">${esc(ok)}</button></div></form>`;
+  onOk=fn;if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy||!onOk)return;const b=$('#dok'),t=b.textContent,er=$('#derr');er.hidden=true;b.disabled=true;b.textContent='處理中…';
+  try{await onOk();dlg.close();}catch(x){if(x.code==='CONFLICT'){dlg.close();}else{er.textContent=msg(x);er.hidden=false;}}
+  finally{b.disabled=false;b.textContent=t;}
+});
+dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+async function work(fn){busy=true;try{return await fn();}finally{busy=false;render();}}
+const member=b=>work(async()=>{const r=await call({action:'member',...b});D.members=r.members;keep();
+  if(V.s==='call'&&draft)active(V.group).forEach(m=>{if(!draft.marks[m.id])draft.marks[m.id]=[0,0]});});
+const opts=(list,sel)=>list.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`).join('');
+const gopts=s=>opts(D.groups.map(g=>[g.id,g.name]),s),ropts=s=>opts(ROLES.map(r=>[r,r]),s);
+
+const A={
+  reload(){load();},
+  tab(b){V.tab=b.dataset.v;render();scrollTo(0,0);},
+  open(b){V.group=b.dataset.g;V.date=b.dataset.d||lastSat();V.s='call';V.edit=false;ls.set('group',V.group);openDraft();history.pushState({s:'call'},'');render();scrollTo(0,0);},
+  back(){history.back();},
+  date(b){V.date=b.dataset.d;openDraft();render();scrollTo(0,0);},
+  odate(b){V.date=b.dataset.d;const x=$('.chips').scrollLeft;render();$('.chips').scrollLeft=x;},
+  other(){ask('選擇其他日期',`<div><label class="f" for="od">日期</label><input type="date" id="od" required max="${shift(today(),7)}" min="2020-01-01" value="${V.date}"></div>`,'前往',()=>{V.date=$('#od').value;if(V.s==='call')openDraft();render();});},
+  mark(b){const k=draft.marks[b.dataset.id]=draft.marks[b.dataset.id]||[0,0],i=+b.dataset.i;k[i]=k[i]?0:1;const was=draft.dirty;touch();
+    if(was){b.setAttribute('aria-pressed',!!k[i]);$('#sum').innerHTML=footText();}else{keepScroll();}},
+  all(){callMembers().forEach(m=>{if(!m.gone)(draft.marks[m.id]=draft.marks[m.id]||[0,0])[0]=1});touch();keepScroll();},
+  edit(){V.edit=!V.edit;render();scrollTo(0,0);},
+  useNew(){ls.del(dk());openDraft();render();},
+  useMine(){const s=sess(V.date,V.group);draft.rev=s?s.at:0;clash=false;touch();render();},
+  submit(){
+    if(!draft.paused&&!draft.topic.trim()){toast('請先填聚會主題');$('#topic').focus();return;}
+    const t=tally(),s=sess(V.date,V.group);
+    ask(s?'更新這次點名？':'送出這次點名？',`<p>${esc(groupOf(V.group).name)}　${md(V.date)}（${dow(V.date)}）</p>${draft.paused?'<p>這週小組暫停</p>':`<p>主題：${esc(draft.topic)}</p><p><b>小組 ${t.c} 人，晚崇拜 ${t.w} 人</b></p><p class="mute">${ROLES.map((r,i)=>r+' '+t.n[i]).join('、')}</p>${t.c?'':'<p style="color:var(--clay)">小組出席是 0 人，確定沒有漏點嗎？</p>'}`}`,s?'確認更新':'確認送出',send);
+  },
+  add(){
+    const inCall=V.s==='call';
+    ask('新增組員',`<div><label class="f" for="nn">姓名</label><input type="text" id="nn" maxlength="20" required autocomplete="off"></div>${inCall?'':`<div><label class="f" for="ng">小組</label><select id="ng">${gopts()}</select></div>`}<div><label class="f" for="nr">身分</label><select id="nr">${ropts('小羊')}</select></div>`,'加入',async()=>{
+      const name=$('#nn').value.trim();await member({op:'add',name,role:$('#nr').value,group:inCall?V.group:$('#ng').value});toast('已加入 '+name);});
+  },
+  remove(b){const m=D.members.find(x=>x.id===b.dataset.id);ask('從名單移除 '+m.name+'？','<p>過去的點名紀錄會保留，之後也可以加回來。</p>','移除',async()=>{await member({op:'remove',id:m.id,group:m.group});toast('已移除 '+m.name);},true);},
+  async restore(b){try{await member({op:'restore',id:b.dataset.id});toast('已加回名單');}catch(e){toast(msg(e));}},
+  manage(b){
+    const m=D.members.find(x=>x.id===b.dataset.id);
+    ask('編輯組員',`<div><label class="f" for="mn">姓名</label><input type="text" id="mn" maxlength="20" required value="${esc(m.name)}" autocomplete="off"></div><div><label class="f" for="mg">小組</label><select id="mg">${gopts(m.group)}</select></div><div><label class="f" for="mr">身分</label><select id="mr">${ropts(m.role)}</select></div><button type="button" class="btn warn" style="width:100%" data-a="remove" data-id="${esc(m.id)}">從名單移除</button>`,'儲存',async()=>{
+      const n=$('#mn').value.trim(),g=$('#mg').value,r=$('#mr').value;
+      if(n!==m.name)await member({op:'rename',id:m.id,name:n});if(r!==m.role)await member({op:'role',id:m.id,role:r});if(g!==m.group)await member({op:'move',id:m.id,to:g});toast('已儲存');});
+  },
+  close(){if(!busy)dlg.close();},
+  remind(){const un=D.groups.filter(g=>!sess(V.date,g.id)).map(g=>g.name);copy(`提醒還沒點名的小組：${un.join('、')}\n${md(V.date)}（${dow(V.date)}）的出席還沒收到，再麻煩組長有空時點一下，謝謝！\n${leaderLink()}`,'已複製提醒，可以貼到 LINE');},
+  copyStat(){const {n}=weekSum(V.date);copy([['小組','狀態','主題',...ROLES,'小組出席','晚崇拜'],...D.groups.map(g=>{const s=sess(V.date,g.id);return s?[g.name,s.paused?'暫停':'已送出',s.paused?s.reason:s.topic,...(s.paused?['','','','','','']:s.n)]:[g.name,'未送出','','','','','','','']}),['合計','','',...n]].map(r=>r.join('\t')).join('\n'),'已複製，可以直接貼到 Excel 或試算表');},
+  copyLink(){copy(leaderLink(),'已複製組長連結');}
+};
+const leaderLink=()=>location.origin+location.pathname+'#k='+D.k;
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){ask('請手動複製',`<textarea readonly rows="7" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line)">${esc(t)}</textarea>`,'好',()=>{});$('textarea',dlg).select();}}
+function keepScroll(){const y=scrollY,c=$('.chips'),x=c?c.scrollLeft:0;render();const c2=$('.chips');if(c2)c2.scrollLeft=x;scrollTo(0,y);}
+async function send(){
+  const g=V.group,d=V.date,key=dk();
+  try{
+    await work(async()=>{
+      const marks={};callMembers().forEach(m=>marks[m.id]=draft.marks[m.id]||[0,0]);
+      const r=await call({action:'save',group:g,date:d,topic:draft.topic.trim(),paused:draft.paused,reason:draft.reason.trim(),marks,rev:draft.rev});
+      D.sessions=D.sessions.filter(s=>!(s.date===d&&s.group===g)).concat(r.session);keep();ls.del(key);openDraft();
+    });
+    toast('已送出，謝謝你！');scrollTo(0,0);
+  }catch(e){
+    if(e.code==='CONFLICT'||e.code==='NO_MEMBER'){await load();toast(msg(e));}
+    throw e;
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b);});
+app.addEventListener('input',e=>{if(e.target.id==='topic'||e.target.id==='reason'){draft[e.target.id]=e.target.value;touch();}});
+app.addEventListener('change',async e=>{
+  if(e.target.id==='paused'){draft.paused=e.target.checked;touch();keepScroll();}
+  if(e.target.dataset.c==='role'){try{await member({op:'role',id:e.target.dataset.id,group:V.group,role:e.target.value});toast('已更新身分');}catch(x){toast(msg(x));}}
+});
+addEventListener('popstate',()=>{if(dlg.open&&!busy)dlg.close();if(V.s==='call'){V.s='home';V.edit=false;render();scrollTo(0,0);}});
+addEventListener('hashchange',()=>{const a=readAuth();if(JSON.stringify(a)!==JSON.stringify(auth))location.reload();});
+let seen=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&!busy&&!dlg.open&&Date.now()-seen>12e4)load();});
+
+async function load(){
+  if(!auth.k&&!auth.admin){loadErr='請用負責人給的完整連結開啟。';render();return;}
+  try{
+    const d=await call({action:'boot'});
+    D=d;seen=Date.now();loadErr='';keep();
+    if(V.s==='call'){
+      if(!groupOf(V.group)){V.s='home';}
+      else if(draft.dirty){const s=sess(V.date,V.group);clash=(s?s.at:0)!==draft.rev;active(V.group).forEach(m=>{if(!draft.marks[m.id])draft.marks[m.id]=[0,0]});}
+      else openDraft();
+    }
+  }catch(e){
+    loadErr=msg(e);if(e.code==='BAD_LINK'){ls.del(cacheKey());if(auth.k)ls.del('k');D=null;}
+  }
+  const f=document.activeElement&&document.activeElement.id,pos=f&&document.activeElement.selectionStart;
+  keepScroll();if(f==='topic'||f==='reason'){const n=$('#'+f);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+}
+auth=readAuth();history.replaceState({s:'home'},'');
+D=(auth.k||auth.admin)?ls.get(cacheKey()):null;
+render();load();
+</script>
+</body>
+</html>
