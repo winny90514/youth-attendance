@@ -98,7 +98,7 @@ td select{min-width:92px;max-width:190px;padding:6px 26px 6px 10px;min-height:42
 .two{display:grid;grid-template-columns:1fr 1.35fr;gap:18px}
 .filters{display:flex;gap:12px;align-items:end;margin-bottom:18px;flex-wrap:wrap}
 .filters>div{flex:0 1 220px;min-width:140px}
-.filters>.grow{flex:1;min-width:0}
+.filters>.grow{flex:1 1 240px}
 .hist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hist article{border:1px solid var(--border);background:#fff;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .hist article>div{min-width:0}

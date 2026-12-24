@@ -331,7 +331,13 @@ async function load(){
 }
 auth=readAuth();history.replaceState({s:'home'},'');
 D=(auth.k||auth.admin)?ls.get(cacheKey()):null;
-render();load();
+const start=()=>{render();load();};
+if(auth.admin){
+  document.querySelector('style').disabled=true;
+  const l=document.createElement('link'),j=document.createElement('script');
+  l.rel='stylesheet';l.href='admin.css?v=1';j.src='admin.js?v=1';
+  l.onload=l.onerror=()=>{j.onload=j.onerror=start;document.body.append(j);};document.head.append(l);
+}else start();
 </script>
 </body>
 </html>
