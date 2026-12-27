@@ -183,9 +183,9 @@ function render(){
   app.innerHTML=`<div class="wrap${bar?' bar':''}">${top}${h}</div>`+(bar?footView():'');
 }
 function pickView(){
-  const d=lastSat(),last=ls.get('group'),gs=[...D.groups].sort((a,b)=>(b.id===last)-(a.id===last));
-  return `<p class="mute" style="margin-bottom:12px">選擇小組，點 ${md(d)}（${dow(d)}）的名</p>`+gs.map(g=>{const s=sess(d,g.id);
-    return `<button class="pick" data-a="open" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b><span class="mute">${active(g.id).length} 位組員</span></span>${s?(s.paused?'<span class="tag off">本週暫停</span>':`<span class="tag ok">已送出 ${s.n[4]} 人</span>`):'<span class="tag no">還沒點名</span>'}</button>`}).join('');
+  const d=V.date=V.date||lastSat(),now=lastSat(),last=ls.get('group'),gs=[...D.groups].sort((a,b)=>(b.id===last)-(a.id===last));
+  return `<h2>1. 選日期</h2><p class="mute" style="margin:2px 0 8px">之前沒點的，也可以在這裡補</p><div class="chips">${dates(null,8).map(x=>`<button class="chip" data-a="pdate" data-d="${x}" aria-pressed="${x===d}">${md(x)}${dow(x)==='六'?'':'（'+dow(x)+'）'}<small>${x===now?'這週':x>now?'提前點':'補點'}</small></button>`).join('')}<button class="chip" data-a="other">其他<small>日期</small></button></div><h2 style="margin-bottom:10px">2. 選小組，點 ${md(d)}（${dow(d)}）的名</h2>`+gs.map(g=>{const s=sess(d,g.id);
+    return `<button class="pick" data-a="open" data-g="${esc(g.id)}" data-d="${d}"><span><b>${esc(g.name)}</b><span class="mute">${active(g.id).length} 位組員</span></span>${s?(s.paused?'<span class="tag off">暫停</span>':`<span class="tag ok">已送出 ${s.n[4]} 人</span>`):'<span class="tag no">還沒點名</span>'}</button>`}).join('');
 }
 function chips(g,n,act){
   return `<div class="chips">${dates(g,n).map(d=>{let t;
@@ -255,6 +255,7 @@ const A={
   open(b){V.group=b.dataset.g;V.date=b.dataset.d||lastSat();V.s='call';V.edit=false;ls.set('group',V.group);openDraft();history.pushState({s:'call'},'');render();scrollTo(0,0);},
   back(){history.back();},
   date(b){V.date=b.dataset.d;openDraft();render();scrollTo(0,0);},
+  pdate(b){V.date=b.dataset.d;keepScroll();},
   odate(b){V.date=b.dataset.d;const x=$('.chips').scrollLeft;render();$('.chips').scrollLeft=x;},
   other(){ask('選擇其他日期',`<div><label class="f" for="od">日期</label><input type="date" id="od" required max="${shift(today(),7)}" min="2020-01-01" value="${V.date}"></div>`,'前往',()=>{V.date=$('#od').value;if(V.s==='call')openDraft();render();});},
   mark(b){const k=draft.marks[b.dataset.id]=draft.marks[b.dataset.id]||[0,0],i=+b.dataset.i;k[i]=k[i]?0:1;const was=draft.dirty;touch();
