@@ -36,7 +36,7 @@ render=function(){
   <div class="shell"><div class="topbar"><span class="crumb">學青區 / ${n[1]}</span><span class="mbrand">學青</span><div class="top-end">${loadErr?'<span class="pill off">連線失敗</span>':!seen?'<span class="pill">更新中…</span>':D.test?'<span class="pill test">測試版</span>':'<span class="pill">已自動連動</span>'}</div></div>
   <div class="page">${loadErr?`<div class="note"><span>${esc(loadErr)} 目前顯示的是上次的資料。</span><button data-a="reload">再試一次</button></div>`:''}
   <div class="page-head"><div><h1>${n[2]}</h1><p>${n[3]}</p></div>${V.tab==='mem'?`<button class="main" data-a="add">${ic('plus')} 新增成員</button>`:V.tab==='call'?`<span class="date-tag">${full(V.date)}</span>`:''}</div>
-  ${{call:aCall,mem:aMem,hist:aHist,over:aOver}[V.tab]()}</div></div></div>`;
+  ${{call:aCall,mem:aMem,hist:aHist,over:aOver,year:aYear}[V.tab]()}</div></div></div>`;
   filterRows();
   if(mark){const e=$(mark,app);if(e){e.focus({preventScroll:true});if(pos!==null&&e.type==='text')try{e.setSelectionRange(pos,pos)}catch(x){}}}
 };
@@ -103,3 +103,56 @@ app.addEventListener('change',e=>{
   else if(id==='mgf'){V.mg=v;keepScroll();}
   else if(id==='hgf'){V.hg=v;V.hn=24;keepScroll();}
 });
+
+/* ---------- 歷年統計：舊表整理的「歷年點名」＋目前系統的紀錄 ---------- */
+let H=null,hErr='',hBusy=false;
+PATHS.year='<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>';
+NAV.push(['year','歷年統計','歷年統計','2023 年 9 月至今，舊表單與現在的點名合在一起看。']);
+async function loadHist(){
+  if(hBusy)return;hBusy=true;hErr='';
+  try{H=(await call({action:'history'},60000)).rows;}catch(e){hErr=msg(e);}
+  hBusy=false;if(V.tab==='year')render();
+}
+function allRows(){
+  const low=x=>x.toLowerCase(),live=D.sessions.filter(s=>groupOf(s.group)).map(s=>{
+    const nm={};if(!s.paused)Object.keys(s.d).forEach(id=>{const m=D.members.find(x=>x.id===id);if(m&&s.d[id][0]){const k=m.role==='小羊'?1:m.role==='Best'?2:0;(nm[k]=nm[k]||[]).push(m.name)}});
+    const p=s.paused||!s.n[4];return {d:s.date,g:groupOf(s.group).name,t:s.topic||s.reason,on:!p,n:[s.n[0]+s.n[1],s.n[2],s.n[3]],c:s.n[4],w:s.paused?null:s.n[5],nm:[0,1,2].map(i=>nm[i]||[]),note:''}});
+  const has=new Set(live.map(r=>r.d+'|'+low(r.g))),sp=x=>x?String(x).split('、'):[];
+  return H.filter(r=>!has.has(r[0]+'|'+low(r[1]))).map(r=>({d:r[0],g:low(r[1])==='infinite'?'Infinite':r[1],t:r[2],on:r[3]==='已聚會',n:[r[4],r[5],r[6]],c:Number(r[7])||0,w:r[8]===''?null:Number(r[8]),nm:[sp(r[9]),sp(r[10]),sp(r[11])],note:r[12]}))
+    .concat(live.map(r=>low(r.g)==='infinite'?{...r,g:'Infinite'}:r)).sort((a,b)=>b.d.localeCompare(a.d)||a.g.localeCompare(b.g));
+}
+function yStat(rs){
+  const wk={},ww={};rs.forEach(r=>{if(r.on)wk[r.d]=(wk[r.d]||0)+r.c;if(r.w)ww[r.d]=(ww[r.d]||0)+r.w;});
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),n=Object.keys(wk).length,m=Object.keys(ww).length,top=Object.entries(wk).sort((a,b)=>b[1]-a[1])[0];
+  return {n,sum:sum(wk),avg:n?sum(wk)/n:0,wavg:m?sum(ww)/m:0,top};
+}
+const f1=x=>x?(Math.round(x*10)/10).toFixed(1):'–';
+function aYear(){
+  if(!H){if(!hErr&&!hBusy)setTimeout(loadHist);return hErr?`<div class="note"><span>${esc(hErr)}</span><button data-a="hist">再試一次</button></div>`:'<p class="empty">正在讀取歷年資料…</p>';}
+  if(!H.length)return '<p class="empty">還沒有匯入歷年資料</p>';
+  const all=allRows(),years=[...new Set(all.map(r=>r.d.slice(0,4)))].sort().reverse(),gs=[...new Set(all.map(r=>r.g))].filter(g=>g!=='全體');
+  if(V.yy&&!years.includes(V.yy))V.yy='';
+  const rs=all.filter(r=>(!V.yy||r.d.startsWith(V.yy))&&(!V.yg||r.g===V.yg)),s=yStat(rs);V.yr=rs;
+  let trend;
+  if(V.yy){const ms=[];for(let i=1;i<=12;i++){const p=V.yy+'-'+String(i).padStart(2,'0'),x=yStat(rs.filter(r=>r.d.startsWith(p)));ms.push([i+' 月',x.avg,f1(x.avg)]);}trend=[V.yy+' 年各月平均聚會人數',bars(ms,Math.max(1,...ms.map(x=>x[1])),1)];}
+  else trend=['各年比較',`<div class="scroll"><table><thead><tr><th>年度</th><th class="c">聚會次數</th><th class="c">總人次</th><th class="c">平均聚會</th><th class="c">平均晚崇拜</th><th>最多人的一次</th></tr></thead><tbody>${years.map(y=>{const x=yStat(rs.filter(r=>r.d.startsWith(y)));return `<tr><td><button data-a="yy" data-v="${y}">${y}${y==='2023'?'（9 月起）':''}</button></td><td class="c num">${x.n}</td><td class="c num">${x.sum}</td><td class="c num"><b>${f1(x.avg)}</b></td><td class="c num">${f1(x.wavg)}</td><td>${x.top?md(x.top[0])+'，'+x.top[1]+' 人':'–'}</td></tr>`}).join('')}</tbody></table></div>`];
+  const gt=gs.map(g=>{const q=rs.filter(r=>r.g===g&&r.on);return {g,n:q.length,a:q.length?q.reduce((a,r)=>a+r.c,0)/q.length:0,f:q.length?q[q.length-1].d:'',l:q.length?q[0].d:''}}).filter(x=>x.n).sort((a,b)=>b.l.localeCompare(a.l)||b.n-a.n);
+  return `<div class="filters"><div><label for="yy">年度</label><select id="yy"><option value="">全部年度</option>${years.map(y=>`<option ${y===V.yy?'selected':''}>${y}</option>`).join('')}</select></div><div><label for="yg">小組</label><select id="yg"><option value="">全部小組</option>${gs.map(g=>`<option ${g===V.yg?'selected':''}>${esc(g)}</option>`).join('')}</select></div><div class="btns"><button data-a="yCopy">複製這份紀錄</button></div></div>
+  <div class="stats"><div class="stat">聚會次數<b class="num">${s.n}</b>次</div><div class="stat">總人次<b class="num">${s.sum}</b>人次</div><div class="stat">平均聚會人數<b class="num">${f1(s.avg)}</b>人</div><div class="stat">平均晚崇拜<b class="num">${f1(s.wavg)}</b>人</div></div>
+  <section class="card"><div class="card-head"><h2>${trend[0]}</h2></div>${trend[1]}</section>
+  <section class="card"><div class="card-head"><h2>各組平均</h2><span class="muted">小組改過名，依當時名稱分開列</span></div><div class="scroll"><table><thead><tr><th>小組</th><th class="c">聚會次數</th><th class="c">平均人數</th><th>期間</th></tr></thead><tbody>${gt.map(x=>`<tr><td><b>${esc(x.g)}</b></td><td class="c num">${x.n}</td><td class="c num">${f1(x.a)}</td><td>${x.f.replace(/-/g,'/')} 到 ${x.l.replace(/-/g,'/')}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="card"><div class="card-head"><h2>逐次紀錄</h2></div><div class="search"><input type="text" id="yq" value="${esc(V.yq||'')}" placeholder="輸入姓名、主題或日期，例如 2024/12" aria-label="搜尋歷年紀錄" autocomplete="off"></div><div id="yres">${yList()}</div></section>`;
+}
+function yList(){
+  const q=(V.yq||'').trim(),dq=q.replace(/\//g,'-'),who=r=>r.nm.some(a=>a.some(n=>n.includes(q))),hit=!q?V.yr:V.yr.filter(r=>r.d.includes(dq)||r.t.includes(q)||who(r)),n=V.yn||20;
+  const p=q?V.yr.filter(r=>r.on&&r.nm.some(a=>a.includes(q))).length:0,part=(t,a)=>a.length?`<p style="margin-top:6px"><span class="muted">${t}</span>　${a.map(esc).join('、')}</p>`:'';
+  return `<p class="muted" style="margin-bottom:10px">${p?`${esc(q)} 在小組名單上出現 ${p} 次。`:''}共 ${hit.length} 筆</p>${hit.slice(0,n).map(r=>`<details class="ln"><summary><span class="num">${r.d.replace(/-/g,'/')}</span><b>${esc(r.g)}</b><span class="tp">${esc(r.t||'')}</span><span class="num">${r.on?r.c+' 人':'未聚會'}${r.w!==null?`　晚崇拜 ${r.w}`:''}</span></summary><div>${r.on&&r.n[0]!==''?`<p>隊工 ${r.n[0]}、小羊 ${r.n[1]}、Best ${r.n[2]}</p>`:''}${part('隊工',r.nm[0])}${part('小羊',r.nm[1])}${part('Best',r.nm[2])}${r.note?`<p class="muted" style="margin-top:6px">${esc(r.note)}</p>`:''}</div></details>`).join('')}${hit.length>n?'<p style="text-align:center;margin-top:14px"><button data-a="yMore">顯示更多</button></p>':''}`;
+}
+Object.assign(A,{
+  hist(){hErr='';render();},
+  yy(b){V.yy=b.dataset.v;V.yn=20;render();scrollTo(0,0);},
+  yMore(){V.yn=(V.yn||20)+40;$('#yres').innerHTML=yList();},
+  yCopy(){copy([['日期','小組','主題','狀態','隊工','小羊','Best','合計','晚崇拜']].concat(V.yr.slice().reverse().map(r=>[r.d,r.g,r.t.replace(/\s+/g,' '),r.on?'已聚會':'未聚會',...r.n,r.c,r.w===null?'':r.w])).map(r=>r.join('\t')).join('\n'),'已複製 '+V.yr.length+' 筆，可以貼到 Excel 或試算表');}
+});
+app.addEventListener('input',e=>{if(e.target.id==='yq'){V.yq=e.target.value;V.yn=20;$('#yres').innerHTML=yList();}});
+app.addEventListener('change',e=>{const {id,value:v}=e.target;if(id==='yy'||id==='yg'){V[id]=v;V.yn=20;keepScroll();}});

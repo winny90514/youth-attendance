@@ -126,8 +126,8 @@ dialog h2{font-size:22px;margin:0 0 15px}
 .app{display:block}
 .sidebar{z-index:10;height:auto;padding:8px 10px;display:block}
 .brand,.space,.side-foot,.side-btn.link{display:none}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-nav button{font-size:13px;justify-content:center;flex-direction:column;gap:4px;padding:6px 4px;min-height:55px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+nav button{font-size:13px;justify-content:center;flex-direction:column;gap:4px;padding:6px 1px;min-height:55px}
 .topbar{height:56px;padding:0 15px}
 .crumb,.date-tag,.rightcol .submit,.rightcol .cap{display:none}
 .mbrand{display:block}
@@ -155,3 +155,11 @@ th,td{padding:10px 3px}
 td select{min-width:70px;padding:6px 20px 6px 6px;background-position:right 2px center;background-size:16px}
 .fields{gap:11px}
 }
+.ln{border-top:1px solid var(--border)}
+.ln summary{display:grid;grid-template-columns:96px 120px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:8px 4px;cursor:pointer;font-size:15px;list-style:none}
+.ln summary::-webkit-details-marker{display:none}
+.ln summary:hover{background:#f7f9f7}
+.ln .tp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.ln[open] .tp{white-space:normal}
+.ln>div{padding:4px 4px 16px;font-size:15px}
+@media(max-width:700px){.ln summary{grid-template-columns:1fr auto;gap:2px 12px}.ln .tp{grid-column:1/-1}.ln summary span:last-child{grid-row:1;grid-column:2}.ln summary b{grid-row:2;grid-column:1}.ln .tp{grid-row:3}}
