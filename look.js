@@ -14,11 +14,14 @@ const mascot=g=>`<svg class="ms" viewBox="-4 -4 108 108" aria-hidden="true">${ar
 const tone=g=>`--c:${artOf(g)[0]};--t:${artOf(g)[1]}`;
 const put=(id,x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r} ${s/2} ${s/2}) scale(${s/100})">${ART[id][2]}</g>`;
 /* 組長頁上方的插圖：六個角色一起坐在山坡上 */
-const hero=()=>`<div class="hero"><svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+/* 年度主題：要換主題或經文，改這裡就好 */
+const THEME={year:'2027',title:'一家人的關係',ref:'約翰一書 4:18',verse:'愛裡沒有懼怕；愛既完全，就把懼怕除去。因為懼怕裡含著刑罰，懼怕的人在愛裡未得完全。'};
+const themeBar=()=>`<section class="theme"><div><small>${THEME.year} 年度主題</small><b>${THEME.title}</b></div><p>${THEME.verse}<cite>${THEME.ref}</cite></p></section>`;
+const hero=()=>`<div class="hero"><svg viewBox="0 0 480 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g class="rough"><path d="M340 40c8-14 31-12 35 2 14-6 29 3 25 16-3 8-14 8-22 8h-43c-16 0-14-21 5-26z" fill="${CREAM}"/><path d="M424 104c5-9 20-8 23 1 9-4 19 3 16 10-2 6-9 6-14 6h-28c-10 0-9-14 3-17z" fill="${CREAM}"/>
-<path d="M-10 200c70-44 150-40 236-4 80-46 180-44 264-2v116H-10z" fill="#A9CB7C"/>
-<path d="M-10 236c110-42 210-30 300-14 70-18 130-14 200 6v82H-10z" fill="${GRN}"/>
-<path d="M40 270l6-13 5 13M206 274l6-14 5 14M392 268l6-13 5 13" fill="none" stroke="#7DB36B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g class="rough">${put('G1',12,146,82,-6)}${put('G2',92,148,76,4)}${put('G3',168,138,82,-3)}${put('G4',246,140,80,7)}${put('G5',324,144,78,-3)}${put('G6',404,156,64,5)}</g></svg><h1>學青點名</h1></div>`;
+<path d="M-10 200c70-44 150-40 236-4 80-46 180-44 264-2v156H-10z" fill="#A9CB7C"/>
+<path d="M-10 236c110-42 210-30 300-14 70-18 130-14 200 6v122H-10z" fill="${GRN}"/>
+<path d="M34 272l6-13 5 13M66 316l6-14 5 14M428 276l6-13 5 13M396 322l6-13 5 13" fill="none" stroke="#7DB36B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="rough">${put('G1',12,146,82,-6)}${put('G2',92,148,76,4)}${put('G3',168,138,82,-3)}${put('G4',246,140,80,7)}${put('G5',324,144,78,-3)}${put('G6',404,156,64,5)}</g></svg><h1>學青點名</h1><div class="yt"><small>${THEME.year} 年度主題</small><b>${THEME.title}</b></div></div><p class="verse">${THEME.verse}<cite>${THEME.ref}</cite></p>`;
 const parade=()=>`<svg class="parade" viewBox="0 0 470 84" aria-hidden="true"><g class="rough">${['G1','G2','G3','G4','G5','G6'].map((k,i)=>put(k,4+i*78+(i===5?6:0),i===5?14:i%2?8:2,i===5?58:72,i%2?5:-5)).join('')}</g></svg>`;
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.200"/></filter></svg>');

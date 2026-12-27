@@ -92,13 +92,13 @@ dialog .stack>*+*{margin-top:12px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3A413D;color:#fff;padding:11px 18px;border-radius:13px;z-index:20;max-width:calc(100vw - 32px);font-size:15px}
 .center{text-align:center;padding:48px 10px}
 </style>
-<link rel="stylesheet" href="look.css?v=2">
+<link rel="stylesheet" href="look.css?v=3">
 </head>
 <body>
 <main id="app"><div class="wrap"><p class="center mute">載入中…</p></div></main>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="look.js?v=2"></script>
+<script src="look.js?v=3"></script>
 <script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbxRCKj_YHQ1i9g4BJWWAgxCJVmnLCwpjh3fHw0aHKdssStTgyYB-xdNkWtisSCUwi8kuQ/exec';
@@ -340,7 +340,7 @@ document.body.className=auth.admin?'ad':'ld';
 if(auth.admin){
   document.querySelector('style').disabled=true;
   const l=document.createElement('link'),j=document.createElement('script');
-  l.rel='stylesheet';l.href='admin.css?v=4';j.src='admin.js?v=6';
+  l.rel='stylesheet';l.href='admin.css?v=4';j.src='admin.js?v=7';
   l.onload=l.onerror=()=>{j.onload=j.onerror=start;document.body.append(j);};document.head.append(l);
 }else start();
 </script>
