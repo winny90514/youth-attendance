@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#F3F0E9">
+<meta name="theme-color" content="#FBEFD8">
 <title>學青點名</title>
 <style>
 :root{--bg:#F3F0E9;--card:#FCFAF6;--ink:#3A413D;--mute:#6B716C;--line:#DDD8CC;--sage:#54705F;--sage2:#DDE5DB;--clay:#8F5B45;--clay2:#F0E0D6;--sky:#4F6A7A;--sky2:#DCE5E9;--sand:#EBE5D8;color-scheme:light}
@@ -92,11 +92,13 @@ dialog .stack>*+*{margin-top:12px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3A413D;color:#fff;padding:11px 18px;border-radius:13px;z-index:20;max-width:calc(100vw - 32px);font-size:15px}
 .center{text-align:center;padding:48px 10px}
 </style>
+<link rel="stylesheet" href="look.css?v=1">
 </head>
 <body>
 <main id="app"><div class="wrap"><p class="center mute">載入中…</p></div></main>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="look.js?v=1"></script>
 <script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbxRCKj_YHQ1i9g4BJWWAgxCJVmnLCwpjh3fHw0aHKdssStTgyYB-xdNkWtisSCUwi8kuQ/exec';
@@ -178,14 +180,14 @@ function render(){
     h=`<header><h1>學青點名</h1><button class="btn sm" data-a="reload" ${busy?'disabled':''}>重新整理</button></header>
     <nav class="tabs">${[['over','總覽'],['pick','點名'],['mem','成員']].map(([k,t])=>`<button data-a="tab" data-v="${k}" ${V.tab===k?'aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
     h+=V.tab==='over'?overView():V.tab==='mem'?memView():pickView();
-  }else h=`<header><h1>學青點名</h1></header>`+pickView();
+  }else h=hero()+pickView();
   const top=(D.test?'<p class="banner">測試版：資料只寫到副本，不會影響正式點名。</p>':'')+(loadErr?`<div class="note">${esc(loadErr)} 目前顯示的是上次的資料。<div class="row"><button class="btn sm" data-a="reload">再試一次</button></div></div>`:'');
   app.innerHTML=`<div class="wrap${bar?' bar':''}">${top}${h}</div>`+(bar?footView():'');
 }
 function pickView(){
   const d=V.date=V.date||lastSat(),now=lastSat(),last=ls.get('group'),gs=[...D.groups].sort((a,b)=>(b.id===last)-(a.id===last));
   return `<h2>1. 選日期</h2><p class="mute" style="margin:2px 0 8px">之前沒點的，也可以在這裡補</p><div class="chips">${dates(null,8).map(x=>`<button class="chip" data-a="pdate" data-d="${x}" aria-pressed="${x===d}">${md(x)}${dow(x)==='六'?'':'（'+dow(x)+'）'}<small>${x===now?'這週':x>now?'提前點':'補點'}</small></button>`).join('')}<button class="chip" data-a="other">其他<small>日期</small></button></div><h2 style="margin-bottom:10px">2. 選小組，點 ${md(d)}（${dow(d)}）的名</h2>`+gs.map(g=>{const s=sess(d,g.id);
-    return `<button class="pick" data-a="open" data-g="${esc(g.id)}" data-d="${d}"><span><b>${esc(g.name)}</b><span class="mute">${active(g.id).length} 位組員</span></span>${s?(s.paused?'<span class="tag off">暫停</span>':`<span class="tag ok">已送出 ${s.n[4]} 人</span>`):'<span class="tag no">還沒點名</span>'}</button>`}).join('');
+    return `<button class="pick" data-a="open" data-g="${esc(g.id)}" data-d="${d}" style="${tone(g)}">${mascot(g)}<span><b>${esc(g.name)}</b><span class="mute">${active(g.id).length} 位組員</span></span>${s?(s.paused?'<span class="tag off">暫停</span>':`<span class="tag ok">已送出 ${s.n[4]} 人</span>`):'<span class="tag no">還沒點名</span>'}</button>`}).join('');
 }
 function chips(g,n,act){
   return `<div class="chips">${dates(g,n).map(d=>{let t;
@@ -195,7 +197,7 @@ function chips(g,n,act){
 }
 function callView(){
   const g=groupOf(V.group),s=sess(V.date,V.group),ms=callMembers(),x=noteOf(V.date);
-  let h=`<header><button class="btn sm" data-a="back" aria-label="返回">返回</button><h1>${esc(g.name)}</h1></header>`;
+  let h=`<header style="${tone(g)}"><button class="btn sm" data-a="back" aria-label="返回">返回</button><h1>${esc(g.name)}</h1>${mascot(g)}</header>`;
   if(V.edit){
     return h+`<section class="card"><div class="row sp"><h2>編輯名單</h2><button class="btn sm main" data-a="edit">完成</button></div><p class="mute" style="margin:6px 0 8px">移除後，過去的點名紀錄仍會保留。</p>${active(V.group).map(m=>`<div class="mem"><div class="who"><b>${esc(m.name)}</b></div><select data-c="role" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 的身分" ${busy?'disabled':''}>${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm warn" data-a="remove" data-id="${esc(m.id)}" ${busy?'disabled':''}>移除</button></div>`).join('')}</section><button class="btn" style="width:100%" data-a="add">新增組員</button>`;
   }
@@ -333,10 +335,11 @@ async function load(){
 auth=readAuth();history.replaceState({s:'home'},'');
 D=(auth.k||auth.admin)?ls.get(cacheKey()):null;
 const start=()=>{render();load();};
+document.body.className=auth.admin?'ad':'ld';
 if(auth.admin){
   document.querySelector('style').disabled=true;
   const l=document.createElement('link'),j=document.createElement('script');
-  l.rel='stylesheet';l.href='admin.css?v=4';j.src='admin.js?v=4';
+  l.rel='stylesheet';l.href='admin.css?v=4';j.src='admin.js?v=5';
   l.onload=l.onerror=()=>{j.onload=j.onerror=start;document.body.append(j);};document.head.append(l);
 }else start();
 </script>

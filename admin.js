@@ -28,14 +28,14 @@ render=function(){
   if(!draft)openDraft();
   const n=NAV.find(x=>x[0]===V.tab);
   app.innerHTML=`<div class="app"><aside class="sidebar">
-  <div class="brand"><span class="brand-icon">${ic('cross')}</span><div><strong>學青</strong><small>小組管理系統</small></div></div>
+  <div class="brand"><span class="brand-icon">${mascot({id:'G1'})}</span><div><strong>學青</strong><small>小組管理系統</small></div></div>
   <div class="space"><i>學</i><div><b>學青區</b><small>${D.groups.length} 個小組，${D.members.filter(m=>m.active).length} 人</small></div></div>
   <nav aria-label="主選單">${NAV.map(x=>`<button data-a="nav" data-v="${x[0]}" ${x[0]===V.tab?'aria-current="page"':''}>${ic(x[0])}${x[1]}</button>`).join('')}</nav>
   <button class="side-btn link" data-a="copyLink">複製組長連結</button>
   <div class="side-foot"><small>${D.test?'測試版，資料寫到副本':'已連動正式試算表'}${seen?'<br>更新於 '+clock(seen):''}</small><button class="side-btn" data-a="reload">重新整理</button></div></aside>
   <div class="shell"><div class="topbar"><span class="crumb">學青區 / ${n[1]}</span><span class="mbrand">學青</span><div class="top-end">${loadErr?'<span class="pill off">連線失敗</span>':!seen?'<span class="pill">更新中…</span>':D.test?'<span class="pill test">測試版</span>':'<span class="pill">已自動連動</span>'}</div></div>
   <div class="page">${loadErr?`<div class="note"><span>${esc(loadErr)} 目前顯示的是上次的資料。</span><button data-a="reload">再試一次</button></div>`:''}
-  <div class="page-head"><div><h1>${n[2]}</h1><p>${n[3]}</p></div>${V.tab==='mem'?`<button class="main" data-a="add">${ic('plus')} 新增成員</button>`:V.tab==='call'?`<span class="date-tag">${full(V.date)}</span>`:''}</div>
+  <div class="page-head"><div><h1>${n[2]}</h1><p>${n[3]}</p></div>${V.tab==='mem'?`<button class="main" data-a="add">${ic('plus')} 新增成員</button>`:V.tab==='call'?`<span class="date-tag">${full(V.date)}</span>`:V.tab==='over'?parade():''}</div>
   ${{call:aCall,mem:aMem,hist:aHist,over:aOver,year:aYear}[V.tab]()}</div></div></div>`;
   filterRows();
   if(mark){const e=$(mark,app);if(e){e.focus({preventScroll:true});if(pos!==null&&e.type==='text')try{e.setSelectionRange(pos,pos)}catch(x){}}}
@@ -83,7 +83,7 @@ function roster(d,rows){
   const dot=(v,t)=>`<span class="dot ${v?'y':''}" aria-label="${t}${v?'有到':'未到'}">${v?ic('yes'):'–'}</span>`,f=V.of||'';
   return `<section class="card"><div class="card-head"><h2>每個人的出席</h2><div class="btns">${[['','全部'],['in','有來的'],['out','沒來的']].map(([v,t])=>`<button data-a="of" data-v="${v}" aria-pressed="${f===v}">${t}</button>`).join('')}<button data-a="copyWeek">複製名單</button></div></div><div class="roster">${rows.map(({g,s})=>{
     const l=weekList(g,s).filter(x=>!s||s.paused||!f||(f==='in'?x.k[0]||x.k[1]:!x.k[0]&&!x.k[1]));
-    return `<div class="rg"><div class="rh"><b>${esc(g.name)}</b>${s&&!s.paused?`<span class="num">聚會 ${s.n[4]}　晚崇拜 ${s.n[5]}</span>`:badge(s)}</div>${s&&!s.paused?(l.length?`<table><thead><tr><th>姓名</th><th class="c">聚會</th><th class="c">晚崇拜</th></tr></thead><tbody>${l.map(({m,k})=>`<tr><td>${esc(m.name)} <span class="muted">${esc(m.role)}</span></td><td class="c">${dot(k[0],'聚會')}</td><td class="c">${dot(k[1],'晚崇拜')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="padding:12px 0">沒有符合的人</p>'):`<p class="muted" style="padding:12px 0">${s?'本週暫停'+(s.reason?'：'+esc(s.reason):''):'還沒點名，共 '+l.length+' 位成員'}</p>`}</div>`}).join('')}</div></section>`;
+    return `<div class="rg"><div class="rh" style="${tone(g)}">${mascot(g)}<b>${esc(g.name)}</b>${s&&!s.paused?`<span class="num">聚會 ${s.n[4]}　晚崇拜 ${s.n[5]}</span>`:badge(s)}</div>${s&&!s.paused?(l.length?`<table><thead><tr><th>姓名</th><th class="c">聚會</th><th class="c">晚崇拜</th></tr></thead><tbody>${l.map(({m,k})=>`<tr><td>${esc(m.name)} <span class="muted">${esc(m.role)}</span></td><td class="c">${dot(k[0],'聚會')}</td><td class="c">${dot(k[1],'晚崇拜')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="padding:12px 0">沒有符合的人</p>'):`<p class="muted" style="padding:12px 0">${s?'本週暫停'+(s.reason?'：'+esc(s.reason):''):'還沒點名，共 '+l.length+' 位成員'}</p>`}</div>`}).join('')}</div></section>`;
 }
 function aOver(){
   const d=V.date,{n}=weekSum(d),reg=regular(d),rows=D.groups.map(g=>({g,s:sess(d,g.id)})).filter(r=>reg||r.s),un=rows.filter(r=>!r.s),wk=[];
