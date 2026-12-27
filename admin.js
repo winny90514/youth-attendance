@@ -1,5 +1,5 @@
 /* 負責人管理頁：沿用 index.html 的資料、草稿與送出流程，只換成左側選單的管理版面 */
-Object.assign(V,{s:'call',tab:'call',q:'',hg:'',mg:''});
+Object.assign(V,{s:'home',tab:'over',q:'',hg:'',mg:''});
 const PATHS={
   cross:'<path d="M12 3v10M8.5 6.5h7M3 20l5-6 4 3.5L16 13l5 7z"/>',
   call:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
@@ -9,7 +9,7 @@ const PATHS={
   yes:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',no:'<path d="M7 12h10"/>',plus:'<path d="M12 5v14M5 12h14"/>'
 };
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[k]}</svg>`;
-const NAV=[['call','本週點名','小組點名','選擇小組與聚會日期，確認出席後送出。'],['mem','成員管理','成員管理','新增、移除組員，或調整小組與身分。'],['hist','歷史紀錄','歷史紀錄','查看每次點名，需要時可以打開修改。'],['over','負責人總覽','負責人總覽','各組回報狀況與出席統計。']];
+const NAV=[['over','當週總表','當週總表','六組的回報狀況和每個人的出席，都在這一頁。'],['call','小組點名','小組點名','選擇小組與聚會日期，確認出席後送出。'],['mem','成員管理','成員管理','新增、移除組員，或調整小組與身分。'],['hist','歷史紀錄','歷史紀錄','查看每次點名，需要時可以打開修改。']];
 const clock=t=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t));
 const full=d=>d.replace(/-/g,'/')+'（'+dow(d)+'）';
 const badge=s=>!s?'<span class="status no">未送出</span>':s.paused?'<span class="status off">暫停</span>':'<span class="status">已送出</span>';
@@ -78,6 +78,13 @@ function aHist(){
   return `<div class="filters"><div><label for="hgf">小組</label><select id="hgf">${gsel(V.hg,'全部小組')}</select></div><p class="muted" style="padding-bottom:11px">共 ${all.length} 筆</p></div>
   ${ls2.length?`<div class="hist">${ls2.map(s=>`<article><div><span class="muted">${full(s.date)}　${esc(groupOf(s.group).name)}</span><b>${esc(s.paused?'暫停'+(s.reason?'：'+s.reason:''):s.topic||'（未填主題）')}</b><span class="muted">${s.paused?'本次沒有聚會':`聚會 ${s.n[4]} 人，晚崇拜 ${s.n[5]} 人`}</span></div><button data-a="open" data-g="${esc(s.group)}" data-d="${s.date}">查看</button></article>`).join('')}</div>${all.length>ls2.length?'<p style="text-align:center;margin-top:16px"><button data-a="more">顯示更多</button></p>':''}`:'<p class="empty">還沒有點名紀錄</p>'}`;
 }
+const weekList=(g,s)=>{const l=active(g.id),h=new Set(l.map(m=>m.id));if(s)Object.keys(s.d).forEach(i=>{if(!h.has(i)){const m=D.members.find(x=>x.id===i);if(m)l.push(m)}});return l.map((m,i)=>[m,i]).sort((a,b)=>ROLES.indexOf(a[0].role)-ROLES.indexOf(b[0].role)||a[1]-b[1]).map(x=>({m:x[0],k:s&&s.d[x[0].id]||[0,0]}));};
+function roster(d,rows){
+  const dot=(v,t)=>`<span class="dot ${v?'y':''}" aria-label="${t}${v?'有到':'未到'}">${v?ic('yes'):'–'}</span>`,f=V.of||'';
+  return `<section class="card"><div class="card-head"><h2>每個人的出席</h2><div class="btns">${[['','全部'],['in','有來的'],['out','沒來的']].map(([v,t])=>`<button data-a="of" data-v="${v}" aria-pressed="${f===v}">${t}</button>`).join('')}<button data-a="copyWeek">複製名單</button></div></div><div class="roster">${rows.map(({g,s})=>{
+    const l=weekList(g,s).filter(x=>!s||s.paused||!f||(f==='in'?x.k[0]||x.k[1]:!x.k[0]&&!x.k[1]));
+    return `<div class="rg"><div class="rh"><b>${esc(g.name)}</b>${s&&!s.paused?`<span class="num">聚會 ${s.n[4]}　晚崇拜 ${s.n[5]}</span>`:badge(s)}</div>${s&&!s.paused?(l.length?`<table><thead><tr><th>姓名</th><th class="c">聚會</th><th class="c">晚崇拜</th></tr></thead><tbody>${l.map(({m,k})=>`<tr><td>${esc(m.name)} <span class="muted">${esc(m.role)}</span></td><td class="c">${dot(k[0],'聚會')}</td><td class="c">${dot(k[1],'晚崇拜')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="padding:12px 0">沒有符合的人</p>'):`<p class="muted" style="padding:12px 0">${s?'本週暫停'+(s.reason?'：'+esc(s.reason):''):'還沒點名，共 '+l.length+' 位成員'}</p>`}</div>`}).join('')}</div></section>`;
+}
 function aOver(){
   const d=V.date,{n}=weekSum(d),reg=regular(d),rows=D.groups.map(g=>({g,s:sess(d,g.id)})).filter(r=>reg||r.s),un=rows.filter(r=>!r.s),wk=[];
   for(let i=0;i<8;i++){const x=shift(lastSat(),-7*i),t=weekSum(x);wk.push([md(x),t.n[4],t.ss.length?t.n[4]:'–']);}
@@ -85,6 +92,7 @@ function aOver(){
   <div class="stats"><div class="stat">聚會出席<b class="num">${n[4]}</b>人</div><div class="stat">晚崇拜<b class="num">${n[5]}</b>人</div><div class="stat">已回報小組<b class="num">${rows.length-un.length} / ${rows.length}</b>組</div><div class="stat">名單總人數<b class="num">${D.members.filter(m=>m.active).length}</b>人</div></div>
   ${un.length?`<div class="note"><span>還沒點名：${un.map(r=>esc(r.g.name)).join('、')}</span><button data-a="remind">複製 LINE 提醒</button></div>`:''}
   <section class="card"><div class="card-head"><h2>各組狀況</h2></div><div class="scroll"><table><thead><tr><th>小組</th><th>狀態</th>${ROLES.map(r=>`<th class="c">${r}</th>`).join('')}<th class="c">聚會</th><th class="c">晚崇拜</th><th>主題</th><th></th></tr></thead><tbody>${rows.map(({g,s})=>`<tr><td><b>${esc(g.name)}</b></td><td>${badge(s)}</td>${[0,1,2,3,4,5].map(i=>`<td class="c num">${s&&!s.paused?(i===4?'<b>'+s.n[i]+'</b>':s.n[i]):'–'}</td>`).join('')}<td>${esc(s?(s.paused?s.reason:s.topic):'')}</td><td><button data-a="open" data-g="${esc(g.id)}" data-d="${d}" aria-label="${s?'查看':'代點'} ${esc(g.name)}">${s?'查看':'代點'}</button></td></tr>`).join('')}</tbody></table></div></section>
+  ${roster(d,rows)}
   <div class="two"><section class="card"><h2>身分統計</h2>${bars(ROLES.map((r,i)=>[r,n[i]]),Math.max(1,n[4]),1)}</section><section class="card"><h2>近 8 週聚會出席</h2>${bars(wk,Math.max(1,...wk.map(x=>x[1])),1)}</section></div>`;
 }
 Object.assign(A,{
@@ -93,6 +101,8 @@ Object.assign(A,{
   mark(b){const k=draft.marks[b.dataset.id]=draft.marks[b.dataset.id]||[0,0],i=+b.dataset.i;k[i]=k[i]?0:1;touch();keepScroll();},
   none(){Object.values(draft.marks).forEach(k=>k[0]=0);touch();keepScroll();},
   date(b){V.date=b.dataset.d;draft=null;keepScroll();},
+  of(b){V.of=b.dataset.v;keepScroll();},
+  copyWeek(){const d=V.date;copy([full(d)+' 學青出席'].concat(D.groups.map(g=>{const s=sess(d,g.id);if(!s)return g.name+'：還沒點名';if(s.paused)return g.name+'：暫停';const l=weekList(g,s),p=i=>l.filter(x=>x.k[i]).map(x=>x.m.name).join('、')||'無';return `${g.name}\n聚會 ${s.n[4]} 人：${p(0)}\n晚崇拜 ${s.n[5]} 人：${p(1)}`;})).join('\n\n'),'已複製這週的名單');},
   more(){V.hn=(V.hn||24)+24;keepScroll();}
 });
 app.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;filterRows();}});

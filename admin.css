@@ -112,6 +112,17 @@ td select{min-width:92px;max-width:190px;padding:6px 26px 6px 10px;min-height:42
 .chip[aria-pressed=true] small{color:#dcebe2}
 .chip[aria-pressed=true] .track{background:#ffffff38}
 .chip[aria-pressed=true] .track i{background:#cfe8d6}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start}
+.rg{border:1px solid var(--border);border-radius:12px;padding:12px 14px 6px;min-width:0}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.rh b{font-size:16px}
+.rg table{margin-top:8px}
+.rg th{background:none;padding:5px 2px}
+.rg td{padding:7px 2px}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#7d8b83}
+.dot.y{background:#dcefe0;color:#235c36}
+.dot svg{width:17px;height:17px}
+.btns button[aria-pressed=true]{background:#e1f0e3;border-color:#a8ceaf;color:#235c36}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 .msub{display:none}
 dialog{border:1px solid var(--border);border-radius:17px;width:min(92vw,460px);max-height:88vh;overflow:auto;color:#263832;padding:25px;box-shadow:0 20px 70px #183d3540}
