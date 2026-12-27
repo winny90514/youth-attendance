@@ -31,7 +31,7 @@ render=function(){
   <div class="brand"><span class="brand-icon">${mascot({id:'G1'})}</span><div><strong>學青</strong><small>小組管理系統</small></div></div>
   <div class="space"><i>學</i><div><b>學青區</b><small>${D.groups.length} 個小組，${D.members.filter(m=>m.active).length} 人</small></div></div>
   <nav aria-label="主選單">${NAV.map(x=>`<button data-a="nav" data-v="${x[0]}" ${x[0]===V.tab?'aria-current="page"':''}>${ic(x[0])}${x[1]}</button>`).join('')}</nav>
-  <button class="side-btn link" data-a="copyLink">複製組長連結</button>
+  <button class="side-btn link" data-a="openLink">開啟組長點名</button><button class="side-btn link" data-a="copyLink">複製組長連結</button>
   <div class="side-foot"><small>${D.test?'測試版，資料寫到副本':'已連動正式試算表'}${seen?'<br>更新於 '+clock(seen):''}</small><button class="side-btn" data-a="reload">重新整理</button></div></aside>
   <div class="shell"><div class="topbar"><span class="crumb">學青區 / ${n[1]}</span><span class="mbrand">學青</span><div class="top-end">${loadErr?'<span class="pill off">連線失敗</span>':!seen?'<span class="pill">更新中…</span>':D.test?'<span class="pill test">測試版</span>':'<span class="pill">已自動連動</span>'}</div></div>
   <div class="page">${loadErr?`<div class="note"><span>${esc(loadErr)} 目前顯示的是上次的資料。</span><button data-a="reload">再試一次</button></div>`:''}
@@ -88,7 +88,7 @@ function roster(d,rows){
 function aOver(){
   const d=V.date,{n}=weekSum(d),reg=regular(d),rows=D.groups.map(g=>({g,s:sess(d,g.id)})).filter(r=>reg||r.s),un=rows.filter(r=>!r.s),wk=[];
   for(let i=0;i<8;i++){const x=shift(lastSat(),-7*i),t=weekSum(x);wk.push([md(x),t.n[4],t.ss.length?t.n[4]:'–']);}
-  return strip(dates(null,12),d,'odate',x=>{const c=D.groups.filter(g=>sess(x,g.id)).length;return [c+'/'+D.groups.length,c/D.groups.length]})+`<div class="card-head"><h2>${full(d)}</h2><div class="btns"><button data-a="copyStat">複製統計</button><button data-a="copyLink">複製組長連結</button></div></div>
+  return strip(dates(null,12),d,'odate',x=>{const c=D.groups.filter(g=>sess(x,g.id)).length;return [c+'/'+D.groups.length,c/D.groups.length]})+`<div class="card-head"><h2>${full(d)}</h2><div class="btns"><button data-a="openLink">開啟組長點名</button><button data-a="copyStat">複製統計</button><button data-a="copyLink">複製組長連結</button></div></div>
   <div class="stats"><div class="stat">聚會出席<b class="num">${n[4]}</b>人</div><div class="stat">晚崇拜<b class="num">${n[5]}</b>人</div><div class="stat">已回報小組<b class="num">${rows.length-un.length} / ${rows.length}</b>組</div><div class="stat">名單總人數<b class="num">${D.members.filter(m=>m.active).length}</b>人</div></div>
   ${un.length?`<div class="note"><span>還沒點名：${un.map(r=>esc(r.g.name)).join('、')}</span><button data-a="remind">複製 LINE 提醒</button></div>`:''}
   <section class="card"><div class="card-head"><h2>各組狀況</h2></div><div class="scroll"><table><thead><tr><th>小組</th><th>狀態</th>${ROLES.map(r=>`<th class="c">${r}</th>`).join('')}<th class="c">聚會</th><th class="c">晚崇拜</th><th>主題</th><th></th></tr></thead><tbody>${rows.map(({g,s})=>`<tr><td><b>${esc(g.name)}</b></td><td>${badge(s)}</td>${[0,1,2,3,4,5].map(i=>`<td class="c num">${s&&!s.paused?(i===4?'<b>'+s.n[i]+'</b>':s.n[i]):'–'}</td>`).join('')}<td>${esc(s?(s.paused?s.reason:s.topic):'')}</td><td><button data-a="open" data-g="${esc(g.id)}" data-d="${d}" aria-label="${s?'查看':'代點'} ${esc(g.name)}">${s?'查看':'代點'}</button></td></tr>`).join('')}</tbody></table></div></section>
